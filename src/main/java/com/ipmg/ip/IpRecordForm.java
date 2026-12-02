@@ -7,7 +7,7 @@ public record IpRecordForm(
         @NotBlank(message = "주소를 입력하세요") String address,
         String owner,
         String purpose,
-        @NotNull IpStatus status,
+        @NotNull(message = "상태를 선택하세요") IpStatus status,
         String memo) {
 
     public static IpRecordForm from(IpRecord r) {

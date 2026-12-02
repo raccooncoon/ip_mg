@@ -46,3 +46,14 @@ details summary{cursor:pointer;color:var(--muted);margin-top:12px}
   .stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0}
   .stack td::before{content:attr(data-l);color:var(--muted)}
 }
+form.filter{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+form.filter input,form.filter select,form.edit input,form.edit select,form.edit textarea{font:inherit;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+form.filter input{flex:1 1 200px}
+form.edit{display:grid;gap:6px;max-width:520px}
+form.edit label{color:var(--muted);font-size:14px;margin-top:10px}
+.field-err{color:var(--red);margin:0;font-size:14px}
+div.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+form.edit div.actions{margin-top:16px}
+form.inline{display:inline;margin:0}
+.btn.danger{color:var(--red)}
+td.row-actions{white-space:nowrap}

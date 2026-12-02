@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>IP 목록</title></head>
+<body>
+<main>
+  <h1>IP 목록</h1>
+  <form action="/ips" th:action="@{/ips}" method="get" class="filter">
+    <select name="status" aria-label="상태">
+      <option value="">전체 상태</option>
+      <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label()}"
+              th:selected="${s == status}"></option>
+    </select>
+    <input type="search" name="q" th:value="${q}" autocomplete="off" aria-label="검색어"
+           placeholder="주소, 사용자, 용도, 비고">
+    <button class="btn" type="submit">조회</button>
+    <a class="btn ghost" th:href="@{/ips/new}" href="/ips/new">IP 등록</a>
+  </form>
+
+  <p class="empty" th:if="${records.isEmpty()}">조건에 맞는 IP 기록이 없습니다</p>
+  <div class="scroll" th:unless="${records.isEmpty()}">
+    <table class="stack">
+      <thead><tr><th>주소</th><th>상태</th><th>사용자</th><th>용도</th><th>수정일</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="r : ${records}">
+          <td class="n" data-l="주소" th:text="${r.address}"></td>
+          <td data-l="상태"><span class="badge" th:classappend="${r.status.name()}" th:text="${r.status.label()}"></span></td>
+          <td data-l="사용자" th:text="${r.owner} ?: '—'"></td>
+          <td data-l="용도" th:text="${r.purpose} ?: '—'"></td>
+          <td class="n" data-l="수정일" th:text="${#temporals.format(r.updatedAt, 'yyyy-MM-dd')}"></td>
+          <td class="row-actions">
+            <a class="btn ghost" th:href="@{/ips/{id}/edit(id=${r.id})}">수정</a>
+            <form th:action="@{/ips/{id}/delete(id=${r.id})}" method="post" class="inline"
+                  onsubmit="return confirm('삭제할까요?')">
+              <button class="btn ghost danger" type="submit">삭제</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

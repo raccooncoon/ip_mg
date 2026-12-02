@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>IP 기록</title></head>
+<body>
+<main>
+  <h1 th:text="${id == null} ? 'IP 등록' : 'IP 수정'">IP 등록</h1>
+  <form method="post" class="edit"
+        th:action="${id == null} ? @{/ips} : @{/ips/{id}(id=${id})}">
+    <label for="address">주소</label>
+    <input id="address" name="address" th:value="${form.address}" autocomplete="off" required
+           placeholder="10.0.1.25 또는 10.0.1.0/24">
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('form.address')}" th:text="${e}"></p>
+
+    <label for="status">상태</label>
+    <select id="status" name="status">
+      <option th:each="s : ${statuses}" th:value="${s.name()}" th:text="${s.label()}"
+              th:selected="${s == form.status}"></option>
+    </select>
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('form.status')}" th:text="${e}"></p>
+
+    <label for="owner">사용자</label>
+    <input id="owner" name="owner" th:value="${form.owner}" autocomplete="off">
+
+    <label for="purpose">용도</label>
+    <input id="purpose" name="purpose" th:value="${form.purpose}" autocomplete="off">
+
+    <label for="memo">비고</label>
+    <textarea id="memo" name="memo" rows="3" th:text="${form.memo}"></textarea>
+
+    <div class="actions">
+      <button class="btn" type="submit">저장</button>
+      <a class="btn ghost" th:href="@{/ips}" href="/ips">취소</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>
