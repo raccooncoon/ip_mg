@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>가져오기/내보내기</title></head>
+<body>
+<main>
+  <h1>가져오기/내보내기</h1>
+
+  <h2>엑셀 가져오기</h2>
+  <form th:action="@{/data/import}" action="/data/import" method="post" enctype="multipart/form-data" class="edit">
+    <label for="file">엑셀 파일 (.xlsx)</label>
+    <input id="file" type="file" name="file" accept=".xlsx" required>
+    <fieldset>
+      <legend>가져오기 방식</legend>
+      <label><input type="radio" name="mode" value="ADD" checked> 추가 (기존 데이터는 그대로 두고 더합니다)</label>
+      <label><input type="radio" name="mode" value="REPLACE"> 전체 교체 (기존 데이터를 지우고 파일 내용으로 바꿉니다)</label>
+    </fieldset>
+    <div class="actions"><button class="btn" type="submit">미리보기</button></div>
+  </form>
+
+  <h2>엑셀 내보내기</h2>
+  <p><a class="btn ghost" th:href="@{/data/export}" href="/data/export">전체 내보내기 (.xlsx)</a></p>
+
+  <h2>파일 형식</h2>
+  <p>시트 이름과 첫 줄(머리글)이 아래와 같아야 합니다. 필수 항목은 비워 둘 수 없습니다.</p>
+  <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>시트</th><th>필수 열</th><th>선택 열</th></tr></thead>
+      <tbody>
+        <tr th:each="f : ${formats}">
+          <td data-l="시트" th:text="${f.sheet}"></td>
+          <td data-l="필수 열" th:text="${#strings.listJoin(f.columns.?[required].![name], ', ')}"></td>
+          <td data-l="선택 열" th:text="${#strings.listJoin(f.columns.?[!required].![name], ', ')}"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

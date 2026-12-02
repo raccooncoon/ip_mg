@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>가져오기 미리보기</title></head>
+<body>
+<main>
+  <h1>가져오기 미리보기</h1>
+  <p><strong th:text="'저장 ' + ${preview.okCount()} + '건 / 오류 ' + ${preview.errorCount()} + '건'"></strong>
+     <span th:text="${preview.mode().name() == 'REPLACE'} ? '(전체 교체)' : '(추가)'"></span></p>
+
+  <div class="card err" role="alert" th:if="${preview.hasSheetErrors()}">
+    <h2>시트 오류</h2>
+    <ul><li th:each="e : ${preview.sheetErrors()}" th:text="${e}"></li></ul>
+  </div>
+
+  <div class="notice" th:if="${preview.mode().name() == 'REPLACE'}"
+       th:text="'전체 교체: 확인하면 기존 데이터를 모두 지우고 아래 정상 행으로 바꿉니다. 되돌릴 수 없습니다.'"></div>
+
+  <div th:with="errs=${preview.ipRows().?[!ok]}, errsP=${preview.policyRows().?[!ok]}">
+    <h2 th:if="${!errs.isEmpty() or !errsP.isEmpty()}">오류 행</h2>
+    <div class="scroll" th:if="${!errs.isEmpty() or !errsP.isEmpty()}">
+      <table class="stack">
+        <thead><tr><th>시트</th><th>행</th><th>사유</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${errs}">
+            <td data-l="시트" th:text="${r.sheet}"></td>
+            <td class="n" data-l="행" th:text="${r.rowNumber}"></td>
+            <td data-l="사유" th:text="${r.error}"></td>
+          </tr>
+          <tr th:each="r : ${errsP}">
+            <td data-l="시트" th:text="${r.sheet}"></td>
+            <td class="n" data-l="행" th:text="${r.rowNumber}"></td>
+            <td data-l="사유" th:text="${r.error}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <details>
+    <summary th:text="'정상 행 ' + ${preview.okCount()} + '건 보기'"></summary>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th>시트</th><th>행</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr th:each="r : ${preview.ipRows().?[ok]}">
+            <td data-l="시트" th:text="${r.sheet}"></td>
+            <td class="n" data-l="행" th:text="${r.rowNumber}"></td>
+            <td data-l="내용" th:text="${r.form.address} + ' · ' + ${r.form.status.label()}"></td>
+          </tr>
+          <tr th:each="r : ${preview.policyRows().?[ok]}">
+            <td data-l="시트" th:text="${r.sheet}"></td>
+            <td class="n" data-l="행" th:text="${r.rowNumber}"></td>
+            <td data-l="내용" th:text="${r.form.source} + ' → ' + ${r.form.destination} + ' · ' + ${r.form.protocol} + ' · ' + ${r.form.action.label()}"></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <div class="actions">
+    <form th:unless="${preview.mode().name() == 'REPLACE' and preview.hasSheetErrors()}"
+          th:action="@{/data/import/confirm}" action="/data/import/confirm" method="post" class="inline">
+      <button class="btn" type="submit" th:text="${preview.mode().name() == 'REPLACE'} ? '전체 교체 실행' : '저장'"></button>
+    </form>
+    <p th:if="${preview.mode().name() == 'REPLACE' and preview.hasSheetErrors()}"
+       th:text="'시트 오류가 있어 전체 교체를 진행할 수 없습니다. 파일을 고쳐 다시 업로드하세요.'"></p>
+    <form th:action="@{/data/import/cancel}" action="/data/import/cancel" method="post" class="inline">
+      <button class="btn ghost" type="submit">취소</button>
+    </form>
+  </div>
+</main>
+</body>
+</html>
