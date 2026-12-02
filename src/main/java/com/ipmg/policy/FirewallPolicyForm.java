@@ -2,6 +2,7 @@ package com.ipmg.policy;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.io.Serializable;
 
 public record FirewallPolicyForm(
         String name,
@@ -10,7 +11,7 @@ public record FirewallPolicyForm(
         @NotNull Protocol protocol,
         String ports,
         @NotNull PolicyAction action,
-        String description) {
+        String description) implements Serializable {
 
     public static FirewallPolicyForm from(FirewallPolicy p) {
         return new FirewallPolicyForm(p.getName(), p.getSource(), p.getDestination(), p.getProtocol(),
