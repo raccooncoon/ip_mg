@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>IP 사용 여부 조회</title></head>
+<body>
+<main>
+  <h1>IP 사용 여부 조회</h1>
+  <form action="/" th:action="@{/}" method="get" class="search" role="search">
+    <input type="search" name="q" th:value="${q}" autofocus autocomplete="off"
+           aria-label="검색어" placeholder="IP, 대역(10.0.1.0/24), 10.0.1.* 또는 사용자/용도">
+    <button class="btn" type="submit">검색</button>
+  </form>
+
+  <th:block th:if="${result instanceof T(com.ipmg.search.SearchResult.Invalid)}">
+    <div class="card err" role="alert" th:text="${result.message}"></div>
+  </th:block>
+
+  <div class="card" th:if="${result instanceof T(com.ipmg.search.SearchResult.Host)}">
+    <div class="notice" th:if="${result.notice}" th:text="${result.notice}"></div>
+    <div class="head">
+      <span class="addr" th:text="${shown}"></span>
+      <span class="badge" th:classappend="${result.status != null} ? ${result.status.name()} : 'NONE'"
+            th:text="${result.state.name() == 'EXACT'} ? ${result.status.label()}
+                     : (${result.state.name() == 'IN_RANGE'} ? '대역에 포함 — ' + ${result.status.label()} : '미사용 — 기록 없음')"></span>
+      <a class="btn ghost" th:if="${result.state.name() != 'EXACT'}"
+         th:href="@{/ips/new(address=${shown})}">이 IP로 등록</a>
+    </div>
+    <dl th:if="${result.exact.isPresent()}">
+      <dt>사용자</dt><dd th:text="${result.exact.get().owner} ?: '—'"></dd>
+      <dt>용도</dt><dd th:text="${result.exact.get().purpose} ?: '—'"></dd>
+      <dt th:if="${result.exact.get().memo}">메모</dt><dd th:if="${result.exact.get().memo}" th:text="${result.exact.get().memo}"></dd>
+    </dl>
+    <th:block th:if="${!result.containingRanges.isEmpty()}">
+      <h2>포함된 대역</h2>
+      <div class="scroll" th:replace="~{search :: ipTable(${result.containingRanges})}"></div>
+    </th:block>
+    <h2>연결된 방화벽 정책 (<span th:text="${result.policies.size()}"></span>)</h2>
+    <div class="scroll" th:replace="~{search :: policyTable(${result.policies})}"></div>
+    <details th:if="${!result.anyPolicies.isEmpty()}">
+      <summary th:text="'전체 대상(any) 정책 ' + ${result.anyPolicies.size()} + '건'"></summary>
+      <div class="scroll" th:replace="~{search :: policyTable(${result.anyPolicies})}"></div>
+    </details>
+  </div>
+
+  <div class="card" th:if="${result instanceof T(com.ipmg.search.SearchResult.Range)}">
+    <div class="notice" th:if="${result.notice}" th:text="${result.notice}"></div>
+    <div class="head">
+      <span class="addr" th:text="${shown}"></span>
+      <span class="badge NONE">대역 검색</span>
+    </div>
+    <h2>이 대역과 겹치는 IP 기록</h2>
+    <div class="scroll" th:replace="~{search :: ipTable(${result.records})}"></div>
+    <h2>겹치는 방화벽 정책 (<span th:text="${result.policies.size()}"></span>)</h2>
+    <div class="scroll" th:replace="~{search :: policyTable(${result.policies})}"></div>
+    <details th:if="${!result.anyPolicies.isEmpty()}">
+      <summary th:text="'전체 대상(any) 정책 ' + ${result.anyPolicies.size()} + '건'"></summary>
+      <div class="scroll" th:replace="~{search :: policyTable(${result.anyPolicies})}"></div>
+    </details>
+  </div>
+
+  <div class="card" th:if="${result instanceof T(com.ipmg.search.SearchResult.Text)}">
+    <h2>IP 기록 (<span th:text="${result.records.size()}"></span>)</h2>
+    <div class="scroll" th:replace="~{search :: ipTable(${result.records})}"></div>
+    <h2>방화벽 정책 (<span th:text="${result.policies.size()}"></span>)</h2>
+    <div class="scroll" th:replace="~{search :: policyTable(${result.policies})}"></div>
+  </div>
+
+</main>
+<!-- 아래 조각은 <main> 밖에 있어 레이아웃에는 포함되지 않고 th:replace로만 쓰인다 -->
+  <div class="scroll" th:fragment="ipTable(list)">
+    <p class="empty" th:if="${list.isEmpty()}">없음</p>
+    <table class="stack" th:unless="${list.isEmpty()}">
+      <thead><tr><th>주소</th><th>상태</th><th>사용자</th><th>용도</th></tr></thead>
+      <tbody>
+        <tr th:each="r : ${list}">
+          <td class="n" data-l="주소" th:text="${r.address}"></td>
+          <td data-l="상태"><span class="badge" th:classappend="${r.status.name()}" th:text="${r.status.label()}"></span></td>
+          <td data-l="사용자" th:text="${r.owner} ?: '—'"></td>
+          <td data-l="용도" th:text="${r.purpose} ?: '—'"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="scroll" th:fragment="policyTable(list)">
+    <p class="empty" th:if="${list.isEmpty()}">없음</p>
+    <table class="stack" th:unless="${list.isEmpty()}">
+      <thead><tr><th>정책</th><th>출발지</th><th>목적지</th><th>프로토콜/포트</th><th>동작</th><th>설명</th></tr></thead>
+      <tbody>
+        <tr th:each="p : ${list}">
+          <td data-l="정책" th:text="${p.name} ?: '—'"></td>
+          <td class="n" data-l="출발지" th:text="${p.sourceRange().isAny()} ? 'any' : ${p.source}"></td>
+          <td class="n" data-l="목적지" th:text="${p.destinationRange().isAny()} ? 'any' : ${p.destination}"></td>
+          <td class="n" data-l="프로토콜/포트" th:text="${p.protocol.name()} + (${p.ports} != null and ${!p.ports.isEmpty()} ? ' ' + ${p.ports} : '')"></td>
+          <td data-l="동작"><span th:classappend="${p.action.name()}" th:text="${p.action.label()}"></span></td>
+          <td data-l="설명" th:text="${p.description} ?: '—'"></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</body>
+</html>
