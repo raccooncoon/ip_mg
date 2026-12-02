@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>방화벽 정책</title></head>
+<body>
+<main>
+  <h1 th:text="${id == null} ? '정책 등록' : '정책 수정'">정책 등록</h1>
+  <form method="post" class="edit" th:object="${form}"
+        th:action="${id == null} ? @{/policies} : @{/policies/{id}(id=${id})}">
+    <p class="field-err" role="alert" th:each="e : ${#fields.globalErrors()}" th:text="${e}"></p>
+
+    <label for="name">이름</label>
+    <input id="name" name="name" th:value="${form.name}" autocomplete="off">
+
+    <label for="source">출발지</label>
+    <input id="source" name="source" th:value="${form.source}" autocomplete="off" required
+           placeholder="10.0.0.0/24, 10.0.0.5 또는 any">
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('*{source}')}" th:text="${e}"></p>
+
+    <label for="destination">목적지</label>
+    <input id="destination" name="destination" th:value="${form.destination}" autocomplete="off" required
+           placeholder="10.0.0.0/24, 10.0.0.5 또는 any">
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('*{destination}')}" th:text="${e}"></p>
+
+    <label for="protocol">프로토콜</label>
+    <select id="protocol" name="protocol">
+      <option th:each="p : ${protocols}" th:value="${p.name()}" th:text="${p.name()}"
+              th:selected="${p == form.protocol}"></option>
+    </select>
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('*{protocol}')}" th:text="${e}"></p>
+
+    <label for="ports">포트</label>
+    <input id="ports" name="ports" th:value="${form.ports}" autocomplete="off" placeholder="443 또는 80,8000-8080">
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('*{ports}')}" th:text="${e}"></p>
+
+    <label for="action">동작</label>
+    <select id="action" name="action">
+      <option th:each="a : ${actions}" th:value="${a.name()}" th:text="${a.label()}"
+              th:selected="${a == form.action}"></option>
+    </select>
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('*{action}')}" th:text="${e}"></p>
+
+    <label for="description">설명</label>
+    <textarea id="description" name="description" rows="3" th:text="${form.description}"></textarea>
+
+    <div class="actions">
+      <button class="btn" type="submit">저장</button>
+      <a class="btn ghost" th:href="@{/policies}" href="/policies">취소</a>
+    </div>
+  </form>
+</main>
+</body>
+</html>

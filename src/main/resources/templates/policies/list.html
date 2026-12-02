@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>방화벽 정책</title></head>
+<body>
+<main>
+  <h1>방화벽 정책</h1>
+  <form action="/policies" th:action="@{/policies}" method="get" class="filter">
+    <input type="search" name="q" th:value="${q}" autocomplete="off" aria-label="검색어"
+           placeholder="이름, 출발지, 목적지, 포트, 설명">
+    <button class="btn" type="submit">조회</button>
+    <a class="btn ghost" th:href="@{/policies/new}" href="/policies/new">정책 등록</a>
+  </form>
+
+  <p class="empty" th:if="${policies.isEmpty()}">조건에 맞는 정책이 없습니다</p>
+  <div class="scroll" th:unless="${policies.isEmpty()}">
+    <table class="stack">
+      <thead><tr><th>이름</th><th>출발지</th><th>목적지</th><th>프로토콜/포트</th><th>동작</th><th>설명</th><th></th></tr></thead>
+      <tbody>
+        <tr th:each="p : ${policies}">
+          <td data-l="이름" th:text="${p.name} ?: '—'"></td>
+          <td class="n" data-l="출발지" th:text="${p.source == '0.0.0.0/0'} ? 'any' : ${p.source}"></td>
+          <td class="n" data-l="목적지" th:text="${p.destination == '0.0.0.0/0'} ? 'any' : ${p.destination}"></td>
+          <td class="n" data-l="프로토콜/포트" th:text="${p.protocol.name()} + (${p.ports} != null ? ' ' + ${p.ports} : '')"></td>
+          <td data-l="동작"><span class="badge" th:classappend="${p.action.name()}" th:text="${p.action.label()}"></span></td>
+          <td data-l="설명" th:text="${p.description} ?: '—'"></td>
+          <td class="row-actions">
+            <a class="btn ghost" th:href="@{/policies/{id}/edit(id=${p.id})}">수정</a>
+            <form th:action="@{/policies/{id}/delete(id=${p.id})}" method="post" class="inline"
+                  onsubmit="return confirm('삭제할까요?')">
+              <button class="btn ghost danger" type="submit">삭제</button>
+            </form>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>
