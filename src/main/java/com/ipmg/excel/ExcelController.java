@@ -8,16 +8,15 @@ import java.io.InputStream;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
+import org.springframework.dao.DataAccessException;
 import org.springframework.http.ContentDisposition;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
@@ -78,6 +77,8 @@ public class ExcelController {
                     "IP " + summary.ipsSaved() + "건, 정책 " + summary.policiesSaved() + "건을 저장했습니다");
         } catch (IllegalStateException | DuplicateException e) {
             redirect.addFlashAttribute("error", e.getMessage());
+        } catch (DataAccessException e) {
+            redirect.addFlashAttribute("error", "저장 중 오류가 발생했습니다. 변경 사항은 저장되지 않았습니다");
         }
         return "redirect:/data";
     }
@@ -95,11 +96,6 @@ public class ExcelController {
         response.setHeader(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment()
                 .filename("ipmg-" + LocalDateTime.now().format(STAMP) + ".xlsx").build().toString());
         exportService.export(response.getOutputStream());
-    }
-
-    @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public String tooLarge(Model model) {
-        return fail(model, "파일이 너무 큽니다 (최대 10MB)");
     }
 
     private String fail(Model model, String message) {

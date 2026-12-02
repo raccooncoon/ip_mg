@@ -120,4 +120,26 @@ class ExcelImportParserTest {
                 "'정책' 시트에 필수 열이 없습니다: 프로토콜, 동작");
         assertThat(preview.ipRows()).isEmpty();
     }
+ 
+    @Test void 비고_2000자_초과는_행오류() {
+        var in = new Wb()
+                .sheet("IP", row("주소", "상태", "비고"),
+                        row("10.0.1.25", "사용중", "가".repeat(2001)),
+                        row("10.0.1.26", "사용중", "가".repeat(2000)))
+                .sheet("정책", POLICY_HEADER).stream();
+        var rows = parser.parse(in).ipRows();
+        assertThat(rows.get(0).ok()).isFalse();
+        assertThat(rows.get(0).error()).isEqualTo("비고는 2000자를 넘을 수 없습니다");
+        assertThat(rows.get(1).ok()).isTrue();
+    }
+
+    @Test void 정책_설명_2000자_초과는_행오류() {
+        var in = new Wb()
+                .sheet("IP", row("주소", "상태"))
+                .sheet("정책", POLICY_HEADER, row("웹", "any", "10.0.1.25", "tcp", 443, "허용", "가".repeat(2001)))
+                .stream();
+        var r = parser.parse(in).policyRows().get(0);
+        assertThat(r.ok()).isFalse();
+        assertThat(r.error()).isEqualTo("설명은 2000자를 넘을 수 없습니다");
+    }
 }

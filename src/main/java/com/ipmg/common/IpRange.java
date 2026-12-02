@@ -40,6 +40,9 @@ public record IpRange(String text, int prefixLength, long start, long end) {
         if (s.equalsIgnoreCase("any")) {
             return new IpRange("0.0.0.0/0", 0, 0L, 0xFFFFFFFFL);
         }
+        if (s.indexOf('/') >= 0 && (s.indexOf('*') >= 0 || s.indexOf('-') >= 0)) {
+            throw new InvalidIpException("와일드카드와 프리픽스를 함께 쓸 수 없습니다: " + s);
+        }
         if (s.indexOf(':') >= 0) {
             throw new InvalidIpException("IPv4만 지원합니다: " + s);
         }

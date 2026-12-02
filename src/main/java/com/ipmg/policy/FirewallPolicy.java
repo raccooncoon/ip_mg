@@ -1,5 +1,6 @@
 package com.ipmg.policy;
 
+import com.ipmg.common.FieldLimits;
 import com.ipmg.common.IpRange;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -9,6 +10,7 @@ public class FirewallPolicy {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(length = FieldLimits.SHORT)
     private String name;
 
     @Column(nullable = false)
@@ -27,6 +29,7 @@ public class FirewallPolicy {
     @Column(nullable = false)
     private PolicyAction action;
 
+    @Column(length = FieldLimits.LONG)
     private String description;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

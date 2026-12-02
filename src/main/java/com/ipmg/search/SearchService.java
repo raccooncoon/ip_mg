@@ -47,7 +47,7 @@ public class SearchService {
 
     private SearchResult hostSearch(String q, String notice, IpRange host) {
         List<IpRecord> all = ipRecords.findAllSorted();
-        Optional<IpRecord> exact = all.stream().filter(r -> r.getAddress().equals(host.text())).findFirst();
+        Optional<IpRecord> exact = all.stream().filter(r -> r.range().isHost() && r.range().start() == host.start()).findFirst();
         List<IpRecord> containing = all.stream()
                 .filter(r -> !r.range().isHost() && r.range().contains(host))
                 .sorted(Comparator.comparingInt((IpRecord r) -> r.range().prefixLength()).reversed())

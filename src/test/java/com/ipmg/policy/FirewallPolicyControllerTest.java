@@ -212,4 +212,19 @@ class FirewallPolicyControllerTest {
                 .andExpect(content().string(not(containsString("<script>x"))))
                 .andExpect(content().string(containsString("&lt;script&gt;")));
     }
+ 
+    @Test
+    void 설명_2000자_초과는_폼에_오류_200() throws Exception {
+        mvc.perform(submit(post("/policies"), "10.0.0.0/24", "192.168.1.10", "443")
+                        .param("description", "가".repeat(2001)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("설명은 2000자 이하로 입력하세요")));
+    }
+
+    @Test
+    void 설명_300자는_저장된다() throws Exception {
+        mvc.perform(submit(post("/policies"), "10.0.0.0/24", "192.168.1.10", "443")
+                        .param("description", "가".repeat(300)))
+                .andExpect(status().is3xxRedirection());
+    }
 }

@@ -184,4 +184,26 @@ class IpRecordControllerTest {
                 .andExpect(content().string(not(containsString("<script>x"))))
                 .andExpect(content().string(containsString("&lt;script&gt;")));
     }
+ 
+    @Test
+    void 비고_2000자_초과는_폼에_오류_200() throws Exception {
+        mvc.perform(post("/ips").param("address", "10.0.1.25").param("status", "IN_USE")
+                        .param("memo", "가".repeat(2001)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("비고는 2000자 이하로 입력하세요")));
+    }
+
+    @Test
+    void 비고_300자는_저장된다() throws Exception {
+        mvc.perform(post("/ips").param("address", "10.0.1.26").param("status", "IN_USE")
+                        .param("memo", "가".repeat(300)))
+                .andExpect(status().is3xxRedirection());
+    }
+
+    @Test
+    void 비고_1500자는_서비스에서_저장된다() {
+        var r = ips.create(new IpRecordForm("10.0.1.27", null, null, IpStatus.IN_USE, "나".repeat(1500)));
+        ips.findAllSorted();
+        assertTrue(r.getId() != null && r.getMemo().length() == 1500);
+    }
 }

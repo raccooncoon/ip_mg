@@ -37,4 +37,12 @@ class IpRangeTest {
         var l = Stream.of("10.0.1.10", "10.0.1.9", "10.0.1.0/24").map(IpRange::parse).sorted(IpRange.NUMERIC).map(IpRange::text).toList();
         assertThat(l).containsExactly("10.0.1.0/24", "10.0.1.9", "10.0.1.10");
     }
+ 
+    @Test void 와일드카드와_프리픽스는_함께_못쓴다() {
+        assertThatThrownBy(() -> IpRange.parse("10.*.*.*/24")).isInstanceOf(InvalidIpException.class).hasMessageContaining("와일드카드와 프리픽스를 함께 쓸 수 없습니다");
+        assertThatThrownBy(() -> IpRange.parse("10.0.1.*/32")).isInstanceOf(InvalidIpException.class);
+        assertThatThrownBy(() -> IpRange.parse("10.0.1.1-5/24")).isInstanceOf(InvalidIpException.class);
+        assertThatThrownBy(() -> IpRange.parseQuery("10.*.*.*/24")).isInstanceOf(InvalidIpException.class);
+        assertThat(IpRange.parseQuery("10.0.1.*").get().text()).isEqualTo("10.0.1.0/24");
+    }
 }

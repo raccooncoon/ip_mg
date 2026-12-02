@@ -11,6 +11,7 @@
 
     <label for="name">이름</label>
     <input id="name" name="name" th:value="${form.name}" autocomplete="off">
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('*{name}')}" th:text="${e}"></p>
 
     <label for="source">출발지</label>
     <input id="source" name="source" th:value="${form.source}" autocomplete="off" required
@@ -42,6 +43,7 @@
 
     <label for="description">설명</label>
     <textarea id="description" name="description" rows="3" th:text="${form.description}"></textarea>
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('*{description}')}" th:text="${e}"></p>
 
     <div class="actions">
       <button class="btn" type="submit">저장</button>

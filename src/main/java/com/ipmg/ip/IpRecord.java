@@ -1,5 +1,6 @@
 package com.ipmg.ip;
 
+import com.ipmg.common.FieldLimits;
 import com.ipmg.common.IpRange;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
@@ -12,12 +13,16 @@ public class IpRecord {
     @Column(unique = true, nullable = false)
     private String address;
 
+    @Column(length = FieldLimits.SHORT)
     private String owner;
+
+    @Column(length = FieldLimits.SHORT)
     private String purpose;
 
     @Enumerated(EnumType.STRING)
     private IpStatus status;
 
+    @Column(length = FieldLimits.LONG)
     private String memo;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

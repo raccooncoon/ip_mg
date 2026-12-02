@@ -21,12 +21,15 @@
 
     <label for="owner">사용자</label>
     <input id="owner" name="owner" th:value="${form.owner}" autocomplete="off">
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('form.owner')}" th:text="${e}"></p>
 
     <label for="purpose">용도</label>
     <input id="purpose" name="purpose" th:value="${form.purpose}" autocomplete="off">
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('form.purpose')}" th:text="${e}"></p>
 
     <label for="memo">비고</label>
     <textarea id="memo" name="memo" rows="3" th:text="${form.memo}"></textarea>
+    <p class="field-err" role="alert" th:each="e : ${#fields.errors('form.memo')}" th:text="${e}"></p>
 
     <div class="actions">
       <button class="btn" type="submit">저장</button>

@@ -212,4 +212,21 @@ class SearchServiceTest {
         assertThat(search.search("  ")).isInstanceOf(Empty.class);
         assertThat(search.search(null)).isInstanceOf(Empty.class);
     }
+ 
+    @Test
+    void 대역_경계_주소() {
+        ip("10.0.1.0/24", IN_USE);
+        assertThat(((Host) search.search("10.0.1.0")).state()).isEqualTo(IN_RANGE);
+        assertThat(((Host) search.search("10.0.1.255")).state()).isEqualTo(IN_RANGE);
+        assertThat(((Host) search.search("10.0.2.0")).state()).isEqualTo(UNREGISTERED);
+        assertThat(((Host) search.search("10.0.0.255")).state()).isEqualTo(UNREGISTERED);
+    }
+
+    @Test
+    void 슬래시32는_단일IP_정확일치() {
+        ip("10.0.1.25", IN_USE);
+        var r = (Host) search.search("10.0.1.25/32");
+        assertThat(r.state()).isEqualTo(EXACT);
+        assertThat(r.notice()).isEqualTo("10.0.1.25(으)로 해석했습니다");
+    }
 }

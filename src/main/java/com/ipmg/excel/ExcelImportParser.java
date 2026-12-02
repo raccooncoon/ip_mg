@@ -3,6 +3,7 @@ package com.ipmg.excel;
 import static com.ipmg.excel.ExcelColumns.*;
 import com.ipmg.excel.ExcelColumns.Column;
 
+import com.ipmg.common.FieldLimits;
 import com.ipmg.common.IpRange;
 import com.ipmg.ip.IpRecordForm;
 import com.ipmg.policy.FirewallPolicyForm;
@@ -111,6 +112,9 @@ public class ExcelImportParser {
         try {
             String address = IpRange.parse(required(raw, ADDRESS)).text();
             var status = lookup(STATUS_VALUES, required(raw, STATUS), "상태");
+            limit(raw, OWNER, FieldLimits.SHORT);
+            limit(raw, PURPOSE, FieldLimits.SHORT);
+            limit(raw, MEMO, FieldLimits.LONG);
             return RowResult.ok(sheet, raw.rowNumber(), new IpRecordForm(
                     address, raw.get(OWNER), raw.get(PURPOSE), status, raw.get(MEMO)));
         } catch (RuntimeException e) {
@@ -125,6 +129,8 @@ public class ExcelImportParser {
             Protocol protocol = protocol(required(raw, PROTOCOL));
             var action = lookup(ACTION_VALUES, required(raw, ACTION), "동작");
             String ports = FirewallPolicyService.normalizePorts(raw.get(PORTS));
+            limit(raw, POLICY_NAME, FieldLimits.SHORT);
+            limit(raw, DESCRIPTION, FieldLimits.LONG);
             return RowResult.ok(sheet, raw.rowNumber(), new FirewallPolicyForm(
                     raw.get(POLICY_NAME), source, destination, protocol, ports, action, raw.get(DESCRIPTION)));
         } catch (RuntimeException e) {
@@ -136,6 +142,19 @@ public class ExcelImportParser {
         String v = raw.get(column);
         if (v.isEmpty()) throw new IllegalArgumentException(column.name() + " 값이 비어 있습니다");
         return v;
+    }
+
+    private static void limit(RawRow raw, Column column, int max) {
+        if (raw.get(column).length() > max) {
+            throw new IllegalArgumentException(column.name() + josa(column.name()) + " " + max + "자를 넘을 수 없습니다");
+        }
+    }
+
+    /** 받침이 있으면 "은", 없으면 "는". */
+    private static String josa(String word) {
+        char c = word.charAt(word.length() - 1);
+        boolean batchim = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 != 0;
+        return batchim ? "은" : "는";
     }
 
     private static <E> E lookup(Map<String, E> values, String text, String label) {
