@@ -10,7 +10,7 @@ public record RowResult<T extends Serializable>(String sheet, int rowNumber, T f
     }
 
     public static <T extends Serializable> RowResult<T> failed(String sheet, int rowNumber, String error) {
-        return new RowResult<>(sheet, rowNumber, null, error);
+        return new RowResult<>(sheet, rowNumber, null, error == null ? "행을 해석할 수 없습니다" : error);
     }
 
     public boolean ok() { return error == null; }

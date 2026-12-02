@@ -21,7 +21,9 @@ public record ImportPreview(
                 .filter(ok -> ok).count();
     }
 
+    public boolean hasSheetErrors() { return !sheetErrors.isEmpty(); }
+
     public long errorCount() {
-        return ipRows.size() + policyRows.size() - okCount();
+        return ipRows.size() + policyRows.size() - okCount() + sheetErrors.size();
     }
 }

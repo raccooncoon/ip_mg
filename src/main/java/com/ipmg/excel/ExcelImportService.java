@@ -44,13 +44,27 @@ public class ExcelImportService {
     /** 정상 행만 저장한다. REPLACE면 먼저 정책·IP를 모두 지운다. 예외가 나면 전체 롤백. */
     @Transactional
     public ImportSummary apply(ImportPreview preview) {
+        if (preview.mode() == null) throw new IllegalStateException("가져오기 모드가 지정되지 않았습니다");
+        if (preview.mode() == ImportMode.REPLACE && preview.hasSheetErrors()) {
+            throw new IllegalStateException("시트 오류가 있어 전체 교체를 진행할 수 없습니다");
+        }
         if (preview.mode() == ImportMode.REPLACE) {
             policyService.deleteAll();
             ipService.deleteAll();
         }
-        long ips = preview.ipRows().stream().filter(RowResult::ok).map(r -> ipService.create(r.form())).count();
-        long policies = preview.policyRows().stream().filter(RowResult::ok).map(r -> policyService.create(r.form())).count();
-        return new ImportSummary((int) ips, (int) policies);
+        int ips = 0;
+        for (RowResult<IpRecordForm> row : preview.ipRows()) {
+            if (!row.ok()) continue;
+            ipService.create(row.form());
+            ips++;
+        }
+        int policies = 0;
+        for (RowResult<FirewallPolicyForm> row : preview.policyRows()) {
+            if (!row.ok()) continue;
+            policyService.create(row.form());
+            policies++;
+        }
+        return new ImportSummary(ips, policies);
     }
 
     /** 입력 순서대로 훑으며 이미 나온 키는 "파일 안에서 중복", 그 외 DB 중복은 dbMessage로 표시한다. */

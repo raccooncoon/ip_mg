@@ -116,4 +116,34 @@ class ExcelImportServiceTest {
             assertThat(i.readObject()).isEqualTo(p);
         }
     }
+
+    @Test void REPLACE_시트오류면_삭제없이_거부() {
+        ips.create(ip("10.9.9.9"));
+        policies.create(new FirewallPolicyForm(null, "any", "10.9.9.9", Protocol.ANY, null, PolicyAction.DENY, null));
+        var in = new Wb().sheet("IP", row("주소", "상태"), row("10.0.1.25", "예약")).stream();
+        var p = service.preview(in, ImportMode.REPLACE);
+        assertThat(p.hasSheetErrors()).isTrue();
+        assertThat(p.errorCount()).isEqualTo(1);
+        assertThatThrownBy(() -> service.apply(p)).isInstanceOf(IllegalStateException.class)
+                .hasMessage("시트 오류가 있어 전체 교체를 진행할 수 없습니다");
+        assertThat(ips.findAllSorted()).extracting(IpRecord::getAddress).containsExactly("10.9.9.9");
+        assertThat(policies.findAll()).hasSize(1);
+    }
+
+    @Test void ADD는_시트오류여도_읽은시트_저장() {
+        var in = new Wb().sheet("IP", row("주소", "상태"), row("10.0.1.25", "예약")).stream();
+        assertThat(service.apply(service.preview(in, ImportMode.ADD))).isEqualTo(new ImportSummary(1, 0));
+    }
+
+    @Test void 모드없으면_거부() {
+        var p = new ExcelImportParser().parse(ipFile(row("10.0.1.25", "예약")));
+        assertThatThrownBy(() -> service.apply(p)).isInstanceOf(IllegalStateException.class)
+                .hasMessage("가져오기 모드가 지정되지 않았습니다");
+    }
+
+    @Test void failed_null메시지도_오류() {
+        var r = RowResult.<IpRecordForm>failed("IP", 2, null);
+        assertThat(r.ok()).isFalse();
+        assertThat(r.error()).isEqualTo("행을 해석할 수 없습니다");
+    }
 }
